@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ValuIQ Monthly Close Health Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+@import url('https://fonts.cdnfonts.com/css/glacial-indifference-2');
+@import url('https://fonts.cdnfonts.com/css/disket-mono');
+:root{
+  /* ---- ValuIQ brand tokens (from Brand Guide v1.0) ---- */
+  --coal:#1C1C1C; --fire:#FF3D00; --smoke:#ADB1B7;
+  --blue:#19A6F8; --yellow:#FBE810; --green:#12C4BC; --purple:#764AD9; --tan:#FCF2F2;
+  --fire-tint:#FF7A45; --green-deep:#0C8F89; --yellow-deep:#C99A00;
+  --coal-2:#2A2A2A; --line:#E4E0DE; --line2:#EFEBE9; --muted:#6B6B6E; --white:#FFFFFF;
+  /* fonts (web-safe fallbacks per brand guide) */
+  --f-head:'Glacial Indifference','Century Gothic','Futura',-apple-system,Segoe UI,sans-serif;
+  --f-serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;
+  --f-body:'Source Sans 3','Source Sans Pro',-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;
+  --f-mono:'Disket Mono','SFMono-Regular',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--f-body);color:var(--coal);background:var(--tan);line-height:1.55;font-size:16px}
+h1,h2,h3{font-family:var(--f-head);color:var(--coal);margin:0 0 .4em;font-weight:700;letter-spacing:-.01em}
+.eyebrow{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.22em;font-size:11px;color:var(--fire);font-weight:700}
+.serif{font-family:var(--f-serif)}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+
+/* header */
+header{background:var(--coal);color:#fff;position:sticky;top:0;z-index:50}
+.hdin{max-width:920px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:30px;height:30px;flex:0 0 auto;display:block}
+.wordmark{font-family:var(--f-head);font-weight:700;font-size:21px;letter-spacing:.01em;color:#fff;line-height:1}
+.wordmark .iq{color:#fff}
+.hmeta{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--smoke)}
+.progresswrap{display:flex;align-items:center;gap:10px}
+.pbar{width:120px;height:6px;background:#3a3a3a;border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--fire);transition:width .3s}
+.pnum{font-family:var(--f-mono);font-size:12px;color:var(--smoke)}
+
+/* hero */
+.hero{background:var(--coal);color:#fff;padding:34px 0 40px}
+.hero .eyebrow{color:var(--fire)}
+.hero h1{color:#fff;font-size:38px;line-height:1.05;margin:10px 0 12px}
+.hero h1 .fire{color:var(--fire)}
+.hero .sub{font-family:var(--f-serif);font-size:19px;color:#E9E6E4;max-width:680px;font-style:italic}
+.hero .lede{color:var(--smoke);max-width:660px;margin-top:14px;font-size:15.5px}
+
+/* section */
+main{padding:34px 0 60px}
+.intro-note{background:var(--white);border:1px solid var(--line);border-left:5px solid var(--fire);border-radius:10px;padding:14px 18px;margin-bottom:26px;font-size:15px}
+.intro-note b{font-family:var(--f-head)}
+
+/* question cards */
+.qcard{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px;transition:.15s}
+.qcard.answered{border-color:#D8D2CF;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.qcard .qtop{display:flex;gap:12px;align-items:baseline}
+.qnum{font-family:var(--f-mono);font-size:12px;color:var(--fire);font-weight:700;flex:0 0 auto;padding-top:2px}
+.qtext{font-family:var(--f-head);font-weight:700;font-size:17px;letter-spacing:-.01em}
+.qhelp{color:var(--muted);font-size:13.5px;margin:4px 0 12px 34px}
+.selwrap{position:relative;margin-left:34px}
+select{width:100%;font-family:var(--f-body);font-size:15px;color:var(--coal);background:var(--tan);
+  border:1.5px solid var(--line);border-radius:9px;padding:12px 40px 12px 14px;appearance:none;cursor:pointer;transition:.15s}
+select:focus{outline:none;border-color:var(--fire);box-shadow:0 0 0 3px rgba(255,61,0,.14)}
+select.set{background:#fff;border-color:var(--coal)}
+.selwrap:after{content:"▾";position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--fire);font-size:14px}
+
+/* actions */
+.actionbar{display:flex;align-items:center;gap:16px;margin-top:22px;flex-wrap:wrap}
+.btn{font-family:var(--f-head);font-weight:700;font-size:15px;border:none;border-radius:10px;padding:14px 26px;cursor:pointer;transition:.15s;letter-spacing:.01em}
+.btn.fire{background:var(--fire);color:#fff}
+.btn.fire:hover{background:#E63700}
+.btn.fire:disabled{background:#F3C3B4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--coal);border:1.5px solid var(--coal)}
+.btn.ghost:hover{background:var(--coal);color:#fff}
+.btn.dark{background:var(--coal);color:#fff}
+.btn.dark:hover{background:#000}
+.hintline{font-size:13px;color:var(--muted);font-family:var(--f-body)}
+
+/* results */
+#results{display:none;margin-top:10px;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.result-hero{background:var(--coal);color:#fff;border-radius:16px;padding:26px 28px;display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center}
+@media(max-width:620px){.result-hero{grid-template-columns:1fr;text-align:center}}
+.dial{position:relative;width:180px;height:180px;margin:0 auto}
+.dial svg{transform:rotate(-90deg)}
+.dial .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial .score{font-family:var(--f-head);font-weight:700;font-size:52px;line-height:1;color:#fff}
+.dial .of{font-family:var(--f-mono);font-size:11px;color:var(--smoke);letter-spacing:.15em;margin-top:3px}
+.result-hero .eyebrow{color:var(--fire)}
+.rating{font-family:var(--f-head);font-weight:700;font-size:30px;margin:6px 0 8px;line-height:1}
+.result-hero .verdict{font-family:var(--f-serif);font-style:italic;color:#E9E6E4;font-size:16px}
+
+.block{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:18px}
+.block > .eyebrow{color:var(--fire)}
+.block h2{font-size:22px;margin:6px 0 4px}
+.block .blurb{color:var(--muted);font-size:14px;margin-bottom:14px}
+.step{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line2)}
+.step:first-of-type{border-top:none}
+.sev{flex:0 0 auto;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--f-mono);font-weight:700;font-size:12px;color:#fff;margin-top:2px}
+.step .body h3{font-size:15.5px;margin:0 0 3px}
+.step .body p{margin:0;font-size:14px;color:#3a3a3a}
+.step .ref{font-size:12.5px;color:var(--fire);font-family:var(--f-mono);letter-spacing:.04em;margin-top:5px;text-transform:uppercase}
+.cpa-list{list-style:none;margin:0;padding:0}
+.cpa-list li{position:relative;padding:11px 0 11px 30px;border-top:1px solid var(--line2);font-size:15px}
+.cpa-list li:first-child{border-top:none}
+.cpa-list li:before{content:"?";position:absolute;left:0;top:11px;width:20px;height:20px;background:var(--fire);color:#fff;
+  border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:700;font-size:12px}
+.good{background:var(--green);color:#062f2d;border-radius:10px;padding:12px 16px;font-size:14.5px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-family:var(--f-mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:5px 10px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+
+footer{background:var(--coal);color:var(--smoke);padding:22px 0;margin-top:30px}
+.ftin{max-width:920px;margin:0 auto;padding:0 22px;display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:13px;flex-wrap:wrap}
+.ftin .tag{font-family:var(--f-serif);font-style:italic;color:#E9E6E4}
+a{color:var(--fire)}
+.disclaim{font-size:12px;color:var(--muted);margin-top:16px;font-family:var(--f-body)}
+
+/* print */
+.printonly{display:none}
+@media print{
+  header,.hero,.actionbar,#qform .actionbar,footer,.no-print{display:none!important}
+  body{background:#fff;font-size:12px}
+  #qform{display:none}
+  #results{display:block!important}
+  .result-hero{background:#fff;color:#000;border:2px solid var(--coal);grid-template-columns:170px 1fr}
+  .result-hero .verdict,.dial .of{color:#333}
+  .dial .score{color:#000}
+  .block{border:1px solid #bbb;break-inside:avoid}
+  .printonly{display:block}
+  .printhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;border-bottom:2px solid var(--fire);padding-bottom:8px}
+  .printhead .wm{font-family:var(--f-head);font-weight:700;font-size:20px;color:var(--coal)}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hdin">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 96 96" aria-label="ValuIQ">
+        <rect x="0" y="0" width="32" height="32" fill="#FCB79E"/>
+        <rect x="32" y="0" width="32" height="32" fill="#FF3D00"/>
+        <path d="M64 0 H66 a30 30 0 0 1 30 30 V64 H64 Z" fill="#FF3D00"/>
+        <rect x="0" y="32" width="32" height="32" fill="#FF3D00"/>
+        <path d="M0 64 H32 V96 H16 L0 80 Z" fill="#FF3D00"/>
+        <rect x="64" y="64" width="32" height="32" fill="#FCB79E"/>
+      </svg>
+      <span class="wordmark">Valu<span class="iq">IQ</span></span>
+    </div>
+    <div class="progresswrap">
+      <span class="hmeta no-print">FR-2 · Close Health Check</span>
+      <div class="pbar"><i id="pbar"></i></div>
+      <span class="pnum"><span id="pnum">0</span>/10</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Monthly Close · Pre-Diligence Signal</div>
+    <h1>Do your books close <span class="fire">on schedule?</span></h1>
+    <div class="sub">A business that closes on a rhythm is a business buyers can trust.</div>
+    <div class="lede">Answer ten quick questions about how you close the books each month. In a few minutes you will get a clear diagnosis, a prioritized set of next steps, and the questions worth taking to your bookkeeper or CPA. Nothing is uploaded. It all runs on your device.</div>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <div id="qform">
+      <div class="intro-note"><b>How to read this:</b> pick the answer closest to your reality. Honest beats optimistic. Every weak answer becomes a specific next step, not a grade. <span class="serif" style="font-style:italic">Don't guess. Know.</span></div>
+      <div id="questions"></div>
+      <div class="actionbar">
+        <button class="btn fire" id="seeResults" onclick="showResults()" disabled>See my results →</button>
+        <span class="hintline" id="answerHint">Answer all 10 to unlock your results.</span>
+      </div>
+    </div>
+
+    <div id="results">
+      <div class="printonly printhead"><span class="wm">Valu<span style="color:#FF3D00">IQ</span></span><span style="font-family:var(--f-mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:#6B6B6E">Monthly Close Health Check</span></div>
+      <div class="result-hero">
+        <div class="dial">
+          <svg width="180" height="180" viewBox="0 0 180 180">
+            <circle cx="90" cy="90" r="76" fill="none" stroke="#3a3a3a" stroke-width="16"/>
+            <circle id="arc" cx="90" cy="90" r="76" fill="none" stroke="#FF3D00" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 999"/>
+          </svg>
+          <div class="center"><div class="score" id="scoreNum">0</div><div class="of">SCORE / 100</div></div>
+        </div>
+        <div>
+          <div class="eyebrow">Your diagnosis</div>
+          <div class="rating" id="ratingLabel"></div>
+          <div class="verdict" id="verdict"></div>
+          <div class="chips" id="dimChips"></div>
+        </div>
+      </div>
+
+      <div class="block" id="stepsBlock">
+        <div class="eyebrow">Do this next</div>
+        <h2>Priority next steps</h2>
+        <div class="blurb">Ordered by impact, start at the top. Each points to the ValuIQ FR-2 resource that walks you through it.</div>
+        <div id="steps"></div>
+      </div>
+
+      <div class="block" id="cpaBlock">
+        <div class="eyebrow">Bring an expert in</div>
+        <h2>Questions to ask your bookkeeper or CPA</h2>
+        <div class="blurb">A focused list based on your answers. An hour with a bookkeeper or CPA on these is usually worth it, especially before a sale or a loan.</div>
+        <ul class="cpa-list" id="cpaList"></ul>
+        <p class="disclaim">This tool gives general educational guidance, not accounting, legal, or tax advice. Confirm treatment decisions with your CPA.</p>
+      </div>
+
+      <div class="actionbar no-print">
+        <button class="btn fire" onclick="window.print()">🖨 Print / Save as PDF</button>
+        <button class="btn ghost" onclick="retake()">Retake</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="ftin">
+    <span class="wordmark" style="font-size:16px">Valu<span style="color:#FF3D00">IQ</span></span>
+    <span class="tag">Clarity is the competitive edge.</span>
+    <span>valuiq.com</span>
+  </div>
+</footer>
+
+<script>
+/* ---- question bank: each option has score 1..5; tip = next step; cpa = question for CPA; ref = resource ---- */
+var Q=[
+ {id:'target',q:'Do you close the books on a set schedule each month?',help:'Closing on the same timeline every month is the single habit that builds trust in the numbers.',
+  ref:'Monthly Close Implementation Guide',
+  opts:[
+   {t:'Yes, we hit a written close target every month',s:5},
+   {t:'Usually, though the date slips some months',s:4,tip:'Firm up the target date and protect it, so the close lands on the same day every month.'},
+   {t:'We close monthly, but with no set target date',s:3,tip:'Pick a close target (Day 5 to Day 8 is a good start) and work backward from it to set task due dates.'},
+   {t:'We close, but only every few months',s:2,tip:'Move to a monthly close on a fixed date; closing only quarterly hides problems for too long.',cpa:'Can you help us set up a realistic monthly close calendar?'},
+   {t:'We do not really close the books',s:1,tip:'Stand up a monthly close with a target date and a checklist; it is the foundation everything else rests on.',cpa:'Can you help us build a monthly close process from scratch?'}
+  ]},
+ {id:'speed',q:'How many business days after month-end are the books final?',help:'Faster, predictable closes mean decisions rest on last month, not a guess.',
+  ref:'Monthly Close Implementation Guide',
+  opts:[
+   {t:'Within 5 business days',s:5},
+   {t:'Within about 10 business days',s:4},
+   {t:'Roughly 10 to 15 business days',s:3,tip:'Tighten the close toward 10 days by front-loading data entry and reconciliations.'},
+   {t:'Roughly 15 to 20 business days',s:2,tip:'Find the bottleneck (usually reconciliations) and set earlier due dates to pull the close in.'},
+   {t:'More than 20 days, or it varies a lot',s:1,tip:'Set a target of Day 8 to Day 10 and give each task a due date that flows from it.'}
+  ]},
+ {id:'checklist',q:'Do you use a written month-end close checklist?',help:'A repeatable checklist is what makes the close consistent instead of improvised.',
+  ref:'Month-End Close Checklist',
+  opts:[
+   {t:'Yes, we run the same written checklist every month',s:5},
+   {t:'We have a checklist but do not always follow it',s:3,tip:'Commit to running the full checklist every close, and mark each task done as you go.'},
+   {t:'An informal list lives in one person\'s head',s:2,tip:'Write the close down as a standard task list so it survives that person being out.'},
+   {t:'No checklist, we work from memory',s:1,tip:'Adopt the standard month-end close checklist so nothing gets skipped.'},
+   {t:'Not sure what belongs on a close checklist',s:1,tip:'Start from the standard small-business close task set and adapt it to your business.',cpa:'Can you help us build a month-end close checklist for our business?'}
+  ]},
+ {id:'owners',q:'Does every close task have a named owner and a due date?',help:'"The books will get done" is not a plan; "Sam reconciles the bank by Day 5" is.',
+  ref:'Close Roles and Responsibilities SOP',
+  opts:[
+   {t:'Yes, every task has an owner and a due date',s:5},
+   {t:'Most tasks do, a few are unassigned',s:4,tip:'Assign an owner and due date to the remaining tasks so nothing falls through.'},
+   {t:'One person owns everything informally',s:3,tip:'Spread and document ownership so the close does not depend on a single person.'},
+   {t:'Owners are unclear or change month to month',s:2,tip:'Write down who owns each task and when it is due in the Roles SOP.'},
+   {t:'No one is clearly responsible',s:1,tip:'Assign a named owner and due date to every close task in the Roles SOP.'}
+  ]},
+ {id:'recon',q:'Are all bank, card, and loan accounts reconciled before you close?',help:'Unreconciled accounts mean the numbers are unverified, no matter how clean they look.',
+  ref:'Month-End Close Checklist (see FR-3 Reconciliation)',
+  opts:[
+   {t:'Yes, every account is reconciled each month',s:5},
+   {t:'Bank accounts yes, cards or loans sometimes slip',s:3,tip:'Reconcile every card and loan too, not just the bank; cards are where errors hide.',cpa:'Can you reconcile all of our accounts as part of the monthly close?'},
+   {t:'We reconcile some months, not others',s:2,tip:'Reconcile every account every month, in date order, before you lock the period.'},
+   {t:'Rarely or never reconciled',s:1,tip:'Add reconciliation of every account to the close; it is what makes the reports trustworthy.',cpa:'Can you set up monthly reconciliations for all of our accounts?'},
+   {t:'Not sure whether accounts are reconciled',s:1,tip:'Confirm which accounts are reconciled and add any that are missed to the checklist.',cpa:'Which of our accounts are being reconciled each month?'}
+  ]},
+ {id:'adjusting',q:'Do you post adjusting entries each close (depreciation, prepaids, accruals)?',help:'Adjusting entries put costs in the right month, which is what makes trends believable.',
+  ref:'Monthly Close Implementation Guide',
+  opts:[
+   {t:'Yes, adjusting entries are booked every close',s:5},
+   {t:'Some are booked, others get missed',s:3,tip:'Add depreciation, prepaid amortization, and accruals to the checklist so they are never skipped.',cpa:'Can you confirm which adjusting entries we should post each month?'},
+   {t:'Only at year-end',s:2,tip:'Book monthly adjusting entries so each month stands on its own, not just at year-end.',cpa:'How should we handle prepaids, depreciation, and accruals monthly?'},
+   {t:'We do not post adjusting entries',s:1,tip:'Introduce basic monthly adjusting entries; a bookkeeper or CPA can set the pattern.',cpa:'Can you set up our monthly adjusting entries?'},
+   {t:'Not sure what adjusting entries are',s:1,tip:'Ask your bookkeeper to set up and explain the monthly adjusting entries your books need.',cpa:'Can you walk us through the adjusting entries our books need?'}
+  ]},
+ {id:'review',q:'Does someone review the statements and explain variances before close?',help:'The review is where a variance turns from a number into a decision.',
+  ref:'Monthly Close Implementation Guide (see FR-5 Reporting Pack)',
+  opts:[
+   {t:'Yes, we review the P&L and Balance Sheet and note variances',s:5},
+   {t:'We glance at the P&L but not the Balance Sheet',s:3,tip:'Review the Balance Sheet too; every balance should be explainable, not a mystery.'},
+   {t:'A quick look, but variances are not written down',s:2,tip:'Write a short note for anything that moved materially, so the reason is captured.'},
+   {t:'No real review before the books are final',s:1,tip:'Add an owner review with short variance notes as the last step before locking.'},
+   {t:'Not sure how to read the statements',s:1,tip:'A short session with your bookkeeper on how to read the pack pays off quickly.',cpa:'Can you walk us through reading our monthly financials?'}
+  ]},
+ {id:'lock',q:'Do you lock the period so numbers cannot change after close?',help:'Locking the month is what makes "final" actually final.',
+  ref:'Monthly Close Implementation Guide',
+  opts:[
+   {t:'Yes, we lock the period once it is closed',s:5},
+   {t:'We mean to, but do not always lock it',s:3,tip:'Make locking the period the last checklist step every month.'},
+   {t:'Prior months still change sometimes',s:2,tip:'Lock closed periods so late edits cannot quietly restate finished months.'},
+   {t:'We never lock the books',s:1,tip:'Turn on period locking in your software after each close.'},
+   {t:'Not sure if our software can lock periods',s:1,tip:'Check whether your accounting software supports closing or locking the period, then enable it.',cpa:'Does our accounting setup let us lock closed periods?'}
+  ]},
+ {id:'backup',q:'If your main bookkeeper is unavailable, can someone else run the close?',help:'A close only one person can run is a risk buyers and lenders notice.',
+  ref:'Close Roles and Responsibilities SOP',
+  opts:[
+   {t:'Yes, a documented backup can run the close',s:5},
+   {t:'Someone could muddle through, but it is not written down',s:3,tip:'Name a backup and document the close so it survives a vacation or a departure.'},
+   {t:'Only one person knows how to close',s:2,tip:'Cross-train a backup and capture the steps in the Roles SOP.'},
+   {t:'No one else could close the books',s:1,tip:'Document the close and train a backup; a single point of failure is a real risk.'},
+   {t:'We rely on one outside person with no documentation',s:2,tip:'Get the close steps documented so you are not fully dependent on one provider.',cpa:'Can you document our close process so we are not dependent on one person?'}
+  ]},
+ {id:'pack',q:'Do you produce a consistent monthly reporting pack after close?',help:'The same components every month is what makes performance legible over time.',
+  ref:'Close Cadence Card (see FR-5 Reporting Pack)',
+  opts:[
+   {t:'Yes, a consistent pack goes out every month',s:5},
+   {t:'We pull reports, but the format varies',s:3,tip:'Standardize the pack (P&L, Balance Sheet, cash summary, variance notes, action items) so months compare cleanly.'},
+   {t:'Only when someone asks for numbers',s:2,tip:'Produce the same pack every month on a set date, not on request.'},
+   {t:'No monthly reporting pack',s:1,tip:'Build a simple standard monthly pack so the closed numbers actually get used.'},
+   {t:'Not sure what belongs in a reporting pack',s:1,tip:'Start with the five standard components and keep them the same each month.',cpa:'Can you help us design a standard monthly reporting pack?'}
+  ]}
+];
+
+var SHORT={target:'Set a close target date',speed:'Close faster, on a set timeline',checklist:'Adopt a written close checklist',owners:'Give every task an owner and due date',recon:'Reconcile every account before close',adjusting:'Post adjusting entries each close',review:'Review and explain variances before close',lock:'Lock the period after close',backup:'Name and train a backup for the close',pack:'Produce a consistent reporting pack'};
+var answers={}; // id -> option index
+function ramp(s){ // score 1..5 -> brand color
+  return s>=4.5?'#0C8F89':s>=3.5?'#12C4BC':s>=2.5?'#C99A00':s>=1.5?'#FF7A45':'#FF3D00';
+}
+function render(){
+  var box=document.getElementById('questions'); box.innerHTML='';
+  Q.forEach(function(q,i){
+    var card=document.createElement('div'); card.className='qcard'+(answers[q.id]!=null?' answered':'');
+    var optsHtml='<option value="" disabled '+(answers[q.id]==null?'selected':'')+'>Choose one…</option>';
+    q.opts.forEach(function(o,oi){ optsHtml+='<option value="'+oi+'"'+(answers[q.id]===oi?' selected':'')+'>'+o.t+'</option>'; });
+    card.innerHTML='<div class="qtop"><span class="qnum">Q'+(i+1)+'</span><span class="qtext">'+q.q+'</span></div>'+
+      '<div class="qhelp">'+q.help+'</div>'+
+      '<div class="selwrap"><select class="'+(answers[q.id]!=null?'set':'')+'" onchange="pick(\''+q.id+'\',this.value)">'+optsHtml+'</select></div>';
+    box.appendChild(card);
+  });
+  updateProgress();
+}
+function pick(id,v){ answers[id]=parseInt(v,10); render(); }
+function updateProgress(){
+  var n=Object.keys(answers).length;
+  document.getElementById('pnum').textContent=n;
+  document.getElementById('pbar').style.width=(n/Q.length*100)+'%';
+  var done=n===Q.length;
+  document.getElementById('seeResults').disabled=!done;
+  document.getElementById('answerHint').textContent=done?'All set, see your results.':(Q.length-n)+' to go.';
+}
+function showResults(){
+  if(Object.keys(answers).length<Q.length) return;
+  var scores=Q.map(function(q){return q.opts[answers[q.id]].s;});
+  var avg=scores.reduce(function(a,b){return a+b;},0)/scores.length; // 1..5
+  var pct=Math.round((avg-1)/4*100); // 0..100
+  var rating = avg>=4.5?'Investor-Grade':avg>=3.5?'Strong':avg>=2.5?'Functional':avg>=1.5?'Developing':'Needs Work';
+  var verdict = avg>=4.5?'Buyer-ready. Your close runs on a rhythm and the numbers can be trusted.'
+    : avg>=3.5?'Strong. A few tweaks and your monthly close is investor-grade.'
+    : avg>=2.5?'Functional, but the gaps below are slowing your close and clouding the numbers. Start at the top.'
+    : avg>=1.5?'Developing. The close needs structure before the monthly numbers can be relied on.'
+    : 'Needs work. Stand up a scheduled close from the top of the next steps. Each one compounds.';
+  document.getElementById('ratingLabel').textContent=rating;
+  document.getElementById('ratingLabel').style.color=ramp(avg);
+  document.getElementById('verdict').textContent=verdict;
+  // dial
+  var arc=document.getElementById('arc'); arc.setAttribute('stroke',ramp(avg));
+  var circ=2*Math.PI*76, cur=0, num=document.getElementById('scoreNum');
+  var t=setInterval(function(){cur+=Math.max(1,Math.round((pct-cur)/6)); if(cur>=pct){cur=pct;clearInterval(t);}
+    num.textContent=cur; arc.setAttribute('stroke-dasharray',(circ*cur/100)+' 999');},16);
+  // dimension chips
+  document.getElementById('dimChips').innerHTML=Q.map(function(q){var s=q.opts[answers[q.id]].s;
+    return '<span class="chip" style="border-color:'+ramp(s)+';color:'+ramp(s)+'">'+q.id.toUpperCase()+'</span>';}).join('');
+  // steps (weak answers, score<=3, sorted by score asc)
+  var steps=[];
+  Q.forEach(function(q){var o=q.opts[answers[q.id]]; if(o.tip && o.s<=3) steps.push({s:o.s,short:SHORT[q.id],tip:o.tip,ref:q.ref});});
+  steps.sort(function(a,b){return a.s-b.s;});
+  var sc=document.getElementById('steps');
+  if(steps.length){
+    sc.innerHTML=steps.map(function(st){return '<div class="step">'+
+      '<span class="sev" style="background:'+ramp(st.s)+'">'+(st.s<=1?'!':st.s)+'</span>'+
+      '<div class="body"><h3>'+st.short+'</h3><p>'+st.tip+'</p><div class="ref">→ '+st.ref+'</div></div></div>';}).join('');
+  } else {
+    sc.innerHTML='<div class="good">No priority gaps flagged, your chart of accounts is in strong shape. Keep the naming standard and mapping discipline in place, and revisit quarterly.</div>';
+  }
+  // cpa questions (dedup)
+  var seen={},cpa=[];
+  Q.forEach(function(q){var o=q.opts[answers[q.id]]; if(o.cpa && !seen[o.cpa]){seen[o.cpa]=1;cpa.push(o.cpa);}});
+  if(avg<3.5) { var g='Would you do a one-hour review of our monthly close before we rely on the numbers?'; if(!seen[g])cpa.push(g); }
+  document.getElementById('cpaBlock').style.display=cpa.length?'block':'none';
+  document.getElementById('cpaList').innerHTML=cpa.map(function(c){return '<li>'+c+'</li>';}).join('');
+  // reveal
+  document.getElementById('qform').style.display='none';
+  document.getElementById('results').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function shorten(q){ return q.replace(/\?$/,'').replace(/^Do you |^Are your |^Is any |^How is |^When you |^Roughly how many |^Who can /,'').replace(/^\w/,function(c){return c.toUpperCase();}); }
+function retake(){ answers={}; render(); document.getElementById('results').style.display='none'; document.getElementById('qform').style.display='block'; window.scrollTo({top:0,behavior:'smooth'}); }
+render();
+</script>
+</body>
+</html>
